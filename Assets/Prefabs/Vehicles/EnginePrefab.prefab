@@ -54,6 +54,10 @@ MonoBehaviour:
   scaleMultiplier: 2.5
   currentEnginePower: 0
   boostMode: 0
+  normalBoosterColor: {r: 1, g: 1, b: 1, a: 1}
+  turboBoosterColor: {r: 1, g: 0.7529412, b: 0, a: 1}
+  boosterEmissionIntensity: 12
+  boosterColorDecay: 8
 --- !u!1 &7941166050685190427
 GameObject:
   m_ObjectHideFlags: 0

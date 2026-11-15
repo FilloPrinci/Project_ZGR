@@ -4,10 +4,13 @@
 
 Gioco di corse arcade multiplayer (1-4 giocatori) con supporto gamepad e tastiera, veicoli hover magnetici, AI basata su Unity Jobs System, menu 3D custom e split-screen dinamico.
 
-- **Engine**: Unity (URP)
+- **Engine**: Unity 6000.3.17f1 (URP 17.3), Input System 1.19, Burst, Timeline
 - **Linguaggio**: C#
-- **Script totali**: ~68 file, ~11.000+ LOC
+- **Script totali**: ~90 file, ~15.400 LOC
 - **Script base**: `Assets/Scripts/`
+- **Editor live**: package `com.unity.pipeline` installato → `unity status` / `unity command eval` per pilotare l'Editor aperto (preferire a edit YAML di scene/prefab)
+- **Build scenes**: `TitleScreen` → `CustomUI_System` (menu 3D) → `T1C1` (NeonCity) / `T1C2` (SpaceTower) / `T1C3` (UnderDock) → `Ending` (+ legacy `MainMenu`, `SampleScene`)
+- **Settings prefab** (`Assets/Prefabs/System/Settings.prefab`, DontDestroyOnLoad): contiene `RaceSettings`, `GameSettings`, `SceneReferences` (con `trackSceneDataList`, `trophyDataList`), `LoadingScreenManager`
 
 ---
 
@@ -31,7 +34,15 @@ Startup → GameSettings/RaceSettings (DontDestroyOnLoad)
   → Race loop: PlayerController + CPUManager + PlayersCollisionDetection
   → OnCheckpoint() → maxLaps completati → TriggerRaceEvent(RaceEnd)
   → ResultsScreen
+  → (Trofeo: AdvanceTrophyToNextTrack() → prossima pista, punti cumulati)
+  → Ending (grazie + crediti) se sessione completata, poi startScene
+
+TitleScreen idle (TitleScreenIdleTimer) → RaceMode.Demo su pista random
+  → tutti CPU, niente presentazione/countdown/HUD, DemoSpectatorCamera
+  → timeout o input → ritorno a TitleScreen (TitleMusicPlayer continua)
 ```
+
+Tutti i cambi scena passano da `LoadingScreenManager.Instance.LoadScene()` (fade + overlay), tranne il caricamento demo (async con spinner piccolo).
 
 ---
 
@@ -105,7 +116,7 @@ Startup → GameSettings/RaceSettings (DontDestroyOnLoad)
 
 | Script | Scopo |
 |--------|-------|
-| `RaceManager.cs` ★ | Singleton core (1512 LOC); state machine gara, spawn giocatori, ranking, checkpoint, pause, risultati |
+| `RaceManager.cs` ★ | Singleton core (1771 LOC); state machine gara, spawn giocatori, ranking, checkpoint, pause, risultati |
 | `RaceDifficultyManager.cs` | Rubber-banding: AI avanti rallenta / AI indietro accelera se umano in difficoltà |
 | `CountdownManager.cs` | Countdown 3-2-1-GO, triggera `RaceStart` |
 | `FinishLineManager.cs` | Bandiera verde (start) / scacchiera (fine gara) |
@@ -118,8 +129,8 @@ Startup → GameSettings/RaceSettings (DontDestroyOnLoad)
 
 | Script | Scopo |
 |--------|-------|
-| `UI_3D_Manager.cs` ★ | Singleton menu 3D (609 LOC); navigazione, selezione veicolo, popup, camera menu |
-| `UI_GroupComponent.cs` | Gruppo elementi menu con selezione e animazione smooth (586 LOC) |
+| `UI_3D_Manager.cs` ★ | Singleton menu 3D (703 LOC); navigazione, selezione veicolo, popup, camera menu |
+| `UI_GroupComponent.cs` | Gruppo elementi menu con selezione e animazione smooth (707 LOC) |
 | `UI_Component_3D.cs` | Elemento menu: grafica + logica + evento onConfirm |
 | `UI_GraphicComponent.cs` | Dati visivi elemento (Panel, Icon, Text) |
 | `UI_Logic_Component.cs` | Abstract base per logica menu |
@@ -127,7 +138,7 @@ Startup → GameSettings/RaceSettings (DontDestroyOnLoad)
 | `GoToVehicleSelectionButton.cs` | Bottone specializzato per avviare selezione veicolo multiplayer |
 | `LogicActions.cs` | Azioni menu: difficoltà, risoluzione, FPS cap, qualità, modalità input |
 | `UI_3D_VehicleSelector.cs` | Widget selezione veicolo singolo giocatore con rotazione e feedback visivo |
-| `RaceGUI.cs` | HUD gara: velocità, posizione, energia, item, pausa, risultati (469 LOC) |
+| `RaceGUI.cs` | HUD gara: velocità, posizione, energia, item, pausa, risultati (834 LOC) |
 | `UIListManager.cs` | Tabella risultati finali |
 | `PlayerUIMarkerSystem.cs` | Marker altri giocatori con fade distanza e occlusione raycast |
 | `GlobalRaceCanvasStructure.cs` | Display nome tracciato |
@@ -159,6 +170,49 @@ Startup → GameSettings/RaceSettings (DontDestroyOnLoad)
 |--------|-------|
 | `SelectionManager.cs` | Orchestrazione selezione veicolo multiplayer; camera media tra selector |
 | `SingleSelector.cs` | Selector veicolo per singolo giocatore |
+
+### Demo Mode / Title Screen
+
+| Script | Scopo |
+|--------|-------|
+| `TitleScreenIdleTimer.cs` | Dopo `idleSeconds` senza input avvia `RaceMode.Demo` su pista random (mai la stessa di prima) |
+| `DemoSpectatorCamera.cs` | Camera "regia TV": tagli secchi tra 4 anchor di `VehicleAnchors` ogni 6-8s |
+| `TitleMusicPlayer.cs` | Musica titolo DontDestroyOnLoad che sopravvive solo in TitleScreen/Demo, poi fade out |
+| `BlinkingPressStart.cs` | Testo "Press Start" lampeggiante |
+
+`RaceManager.ActivateDemoMode()` / `DemoTimeoutRoutine()` / `ReturnToTitleScreenFromDemo()` gestiscono il lato gara.
+
+### Sessioni e Trofei
+
+- `SessionMode { SingleRace, Trophy }` in `RaceSettings`; un trofeo = lista `trackIndexes` (vuota = tutte le piste in ordine)
+- `RaceSettings`: `OnTrophySelect()`, `AdvanceTrophyToNextTrack()`, `IsLastTrophyStage()`, `GetPointsForPosition()`, `AddPointsForPlayer(nameId)` — punti azzerati in `ResetSettings()`
+- `DynamicTrackGroupPopulator` / `DynamicTrophyGroupPopulator`: generano a runtime i gruppi menu 3D da `SceneReferences`
+- `TrackSelectionButton` / `TrophySelectionButton` / `DifficultyContinueButton` (dopo difficoltà ramifica tra single race e trofeo)
+
+### Ending, Audio, Loading, UI varie
+
+| Script | Scopo |
+|--------|-------|
+| `EndingSequenceManager.cs` | Schermata grazie + crediti scorrevoli; `EndingSequenceContext` (static) cattura la sessione finita, `RequestCreditsOnly()` dal menu |
+| `CreditsConfig.cs` | Dati crediti (sezioni/entry) compilati in Inspector |
+| `AudioSettingsPanel.cs` | Volumi master/music/effects; input inoltrato da `UI_3D_Manager`. `GameSettings.MasterVolumeFactor/MusicVolumeFactor/EffectsVolumeFactor` su PlayerPrefs |
+| `LoadingScreenManager.cs` | Overlay di caricamento persistente con fade |
+| `DelayedActionButton.cs` | Sostituto globale di `UnityEngine.UI.Button` (stile + delay click) |
+| `RectTransformHaloFollower.cs` | Halo direzionale della barra energia (shader `EnergyBarUI`) |
+| `SpeedLinesEffect.cs` | Speed lines su `VehiclePivot` guidate da energia e velocità |
+| `DynamicMenuManager.cs` | Legacy: definisce `MenuStep`/`MenuStepName` |
+
+### Editor tools (`Assets/Scripts/Editor/`)
+
+| Script | Scopo |
+|--------|-------|
+| `TrackSceneValidator.cs` | `Tools/ZGR/Validate Active Track Scene`: controlla riferimenti RaceManager, checkpoint, collider CPU, presentazione, soundtrack, hover layer, lighting, registrazione in Build Settings / `trackSceneDataList` (template `/_Template/` escluso). Invocabile via `TrackSceneValidator.Validate(scene, errors, warnings)` |
+| `CameraMovementDrawer.cs` | PropertyDrawer per `CameraMovement` |
+| `LayeredLitGUI.cs` | Inspector di `ZGR/Layered Lit`: add/remove/move livelli, slot metallic/smoothness/occlusion (rebake automatico via `LayeredLitSurfaceMapBaker.cs`); `ValidateMaterial` → `SetupMaterial()` deriva TUTTE le keyword dalle proprietà (non impostarle a mano) |
+
+### Shader `ZGR/Layered Lit` (`Assets/Shaders/LayeredLit/`)
+
+HLSL scritto a mano (non Shader Graph), URP 17.3 Forward+: fino a 5 livelli PBR (albedo, metallic/smoothness/occlusion map separate che `LayeredLitSurfaceMapBaker` impacchetta in `<Material>_L<n>_SurfaceMap.png` (R metal, G AO, A smooth) — i sorgenti stanno nello `userData` del .meta del materiale, non come proprietà, così non finiscono in build —, normal, emission, UV set, scroll) composti con blend op per livello (Normal/Add/Subtract/Multiply/Screen/Overlay/Min/Max/Difference), normal blend (Replace/Detail RNM/Ignore) e maschera per livello: `_Lx_MaskMap` in scala di grigi (bianco = livello applicato, nero = tagliato; tiling/UV set/scroll propri; Mask Mode Relative = moltiplicata per la maschera effettiva del livello sotto, Absolute = solo la propria; opacity sempre esclusa dalla catena; le maschere condividono un sampler inline trilinear/repeat per restare sotto i 16 sampler, quindi Wrap/Filter della texture maschera sono ignorati), oppure vertex color o albedo alpha, con levels/invert/opacity. Illuminazione calcolata una volta sulla superficie composta. Pass: ForwardLit, ShadowCaster, DepthOnly, DepthNormals, Meta (no GBuffer: renderer Forward+). Ottimizzato per ARM: UV nel vertex, interpolatori/texture compilati solo se usati, `half`. I pass ricalcano i file URP `Lit*Pass.hlsl` → ricontrollare dopo upgrade URP. Esempio: `Assets/Materials/LayeredLit_Example.mat`.
 
 ### Utility (`Assets/Scripts/Utils/`, `Assets/Scripts/Game/`)
 
@@ -195,7 +249,10 @@ Startup → GameSettings/RaceSettings (DontDestroyOnLoad)
 
 ```csharp
 // RaceManager
-enum RaceMode    { Test, TimeTrial, RaceSingleplayer, RaceMultiplayer, SpectatorRace }
+enum RaceMode    { Test, TimeTrial, RaceSingleplayer, RaceMultiplayer, SpectatorRace, Demo }
+
+// RaceSettings
+enum SessionMode { SingleRace, Trophy }
 enum RacePhase   { None, Presentation, CountDown, Race, Results }
 enum RacePhaseEvent { Start, PresentationEnd, RaceStart, RaceEnd }
 
@@ -230,3 +287,6 @@ enum CameraPositionMode { Normal, Turbo }
 - **Checkpoint generation**: `RaceManager.GenerateCheckpointsFromCurve()` è un metodo Editor (~1000 LOC) che genera checkpoint da CSV Blender
 - **Spatial audio**: AI usa 3D spatial blend, umani usano 2D; volume scalato su `playerAmount`
 - **Glow**: `VehicleVisualEffects` usa `MaterialPropertyBlock` — non crea istanze materiale, sicuro per performance
+- **`Button` globale**: esiste una classe `Button` nel namespace globale (menu 3D) che oscura `UnityEngine.UI.Button` — qualificare per esteso i tipi UI
+- **Typo storici mantenuti**: campo `RaceManager.sountrackAudioSource`, cartella `Coutdown/`
+- **CPUJob** è Burst-compiled; `CPUManager` evita allocazioni per frame (GC)

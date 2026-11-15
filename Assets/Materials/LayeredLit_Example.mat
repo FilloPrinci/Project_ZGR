@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LayeredLit_Example
+  m_Shader: {fileID: 4800000, guid: 53b6438b05ed13978927840605f39642, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _L1_NORMALMAP
+  - _L2_LAYERMASK
+  - _L2_NORMALMAP
+  - _L3_EMISSION
+  - _L3_EMISSIONMAP
+  - _LAYERS_3
+  m_InvalidKeywords: []
+  m_LightmapFlags: 0
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2000
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _L1_BaseMap:
+        m_Texture: {fileID: 2800000, guid: bb7e1a83ea26b7845a7ac5c6821703c9, type: 3}
+        m_Scale: {x: 2, y: 2}
+        m_Offset: {x: 0, y: 0}
+    - _L1_BumpMap:
+        m_Texture: {fileID: 2800000, guid: e6d357fd6cf31cc4a9c55481170c40ac, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L1_EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L1_MaskMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L1_SurfaceMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L2_BaseMap:
+        m_Texture: {fileID: 2800000, guid: 5cfec24072728ca48966779f7c5076d4, type: 3}
+        m_Scale: {x: 6, y: 6}
+        m_Offset: {x: 0, y: 0}
+    - _L2_BumpMap:
+        m_Texture: {fileID: 2800000, guid: 6c5f7c94ead2362438c2eb088ac86098, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L2_EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L2_MaskMap:
+        m_Texture: {fileID: 2800000, guid: 5583972bdbabfe34eab220f8c7c3c9bc, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L2_SurfaceMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L3_BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 4}
+        m_Offset: {x: 0, y: 0}
+    - _L3_BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L3_EmissionMap:
+        m_Texture: {fileID: 2800000, guid: dac40a2e2803481418b581c0168de4e6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L3_MaskMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L3_SurfaceMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LayerMaskMap:
+        m_Texture: {fileID: 2800000, guid: 5583972bdbabfe34eab220f8c7c3c9bc, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaClip: 0
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _EnvironmentReflections: 1
+    - _L1_BumpScale: 1
+    - _L1_Emission: 0
+    - _L1_Metallic: 0.8
+    - _L1_OcclusionStrength: 1
+    - _L1_Smoothness: 0.6
+    - _L1_UVSet: 0
+    - _L2_AffectAlbedo: 1
+    - _L2_AffectEmission: 1
+    - _L2_AffectSurface: 1
+    - _L2_BlendOp: 0
+    - _L2_BumpScale: 1
+    - _L2_Emission: 0
+    - _L2_MaskBlack: 0.45
+    - _L2_MaskChannel: 0
+    - _L2_MaskInvert: 0
+    - _L2_MaskSource: 1
+    - _L2_MaskUVSet: 0
+    - _L2_MaskWhite: 0.55
+    - _L2_Metallic: 0.1
+    - _L2_NormalBlend: 0
+    - _L2_OcclusionStrength: 1
+    - _L2_Opacity: 1
+    - _L2_Smoothness: 0.3
+    - _L2_UVSet: 0
+    - _L3_AffectAlbedo: 1
+    - _L3_AffectEmission: 1
+    - _L3_AffectSurface: 0
+    - _L3_BlendOp: 1
+    - _L3_BumpScale: 1
+    - _L3_Emission: 1
+    - _L3_MaskBlack: 0
+    - _L3_MaskChannel: 1
+    - _L3_MaskInvert: 0
+    - _L3_MaskSource: 0
+    - _L3_MaskUVSet: 0
+    - _L3_MaskWhite: 1
+    - _L3_Metallic: 0
+    - _L3_NormalBlend: 2
+    - _L3_OcclusionStrength: 1
+    - _L3_Opacity: 1
+    - _L3_Smoothness: 0.5
+    - _L3_UVSet: 0
+    - _LayerCount: 3
+    - _LayerMaskUVSet: 0
+    - _ReceiveShadows: 1
+    - _SpecularHighlights: 1
+    m_Colors:
+    - _L1_BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _L1_EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _L1_ScrollSpeed: {r: 0, g: 0, b: 0, a: 0}
+    - _L2_BaseColor: {r: 1, g: 0.45, b: 0.1, a: 1}
+    - _L2_EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _L2_MaskScrollSpeed: {r: 0, g: 0, b: 0, a: 0}
+    - _L2_ScrollSpeed: {r: 0, g: 0, b: 0, a: 0}
+    - _L3_BaseColor: {r: 0, g: 0, b: 0, a: 1}
+    - _L3_EmissionColor: {r: 0, g: 2.5, b: 4, a: 1}
+    - _L3_MaskScrollSpeed: {r: 0, g: 0, b: 0, a: 0}
+    - _L3_ScrollSpeed: {r: 0, g: 0.5, b: 0, a: 0}
+    - _LayerMaskScrollSpeed: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
