@@ -3,7 +3,22 @@ guid: bf88cfbed58f33e4ab182b59169f18d1
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Emitter
+    second: {fileID: 2100000, guid: b4a259e48efa5bc459ad7139f11f4673, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TunnelSurface
+    second: {fileID: 2100000, guid: acbdef7708e685e41bcde0c34dd770ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TunnelSurface2
+    second: {fileID: 2100000, guid: bd401d14b618d15ceab0d9f43fdaf248, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
